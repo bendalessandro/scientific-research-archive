@@ -1,0 +1,29 @@
+# Echo-chamber pipeline: direct dependencies (Python 3.13).
+# Transitive packages (tokenizers, safetensors, huggingface-hub, ...) resolve on install.
+
+# Data
+convokit==4.0.0
+pandas==2.3.3
+numpy==2.4.1
+pyarrow==22.0.0
+
+# Topic modeling
+scikit-learn==1.8.0
+nltk==3.9.2
+
+# BERT sentiment and political-lean classifiers
+torch==2.9.1
+transformers==4.57.3
+accelerate==1.12.0
+
+# Figures (pipeline/poster_viz.py and the analysis notebooks)
+matplotlib==3.10.8
+seaborn==0.13.2
+scipy==1.17.0
+
+# Progress bars and notebook kernel
+tqdm==4.67.1
+ipykernel==7.1.0
+
+# exploratory/ notebooks only
+sentence-transformers==5.2.0
