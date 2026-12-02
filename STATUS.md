@@ -13,4 +13,4 @@ For the full study, including methodology, figures, and results, see:
 - **[Research paper](project/final_paper/research_paper_final.pdf)** ([abstract](project/final_paper/abstract_final.pdf)) — full technical documentation and findings
 - **[Conference poster](project/poster/research_poster_final.pdf)** — visual summary of methodology and results
 
-Supporting documents: [proposal](project/proposal.pdf), [methods](project/methods.pdf).
+Supporting document: [methods](project/methods.pdf).

@@ -51,7 +51,6 @@ No dataset labels which subreddits are "really" echo chambers, so the model rank
 ├── activate_env.sh              Create venv13 on first run, then activate it
 │
 ├── project/                     Write-up and deliverables
-│   ├── proposal.pdf             Inquiry proposal (questions, gap, ethics, timeline)
 │   ├── methods.pdf              Materials and procedures
 │   ├── final_paper/
 │   │   ├── research_paper_final.pdf   Full paper, intro to conclusion, with references
