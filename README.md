@@ -39,7 +39,7 @@ The study is observational and quasi-experimental. We choose and tune the model'
 
 No dataset labels which subreddits are "really" echo chambers, so the model ranks threads and subreddits against each other within a single run rather than classifying them. The composite score measures how concentrated a community's discourse is across topic, ideology, and tone, and treats that concentration as a proxy for echo-chamber dynamics. A high score is not proof of a network-level echo chamber.
 
-**Headline finding.** Over the 40 largest text-based subreddits in ConvoKit's `reddit-corpus-small` (997 threads), topic narrowness (low LDA topic diversity) tracked the raw score at r ≈ 0.70. The BERT political and sentiment features tracked it far less; political extremity and topic diversity correlate at only r ≈ 0.18. Topic concentration set the ranking, and the political and sentiment signals shifted it much less.
+**Headline finding.** Over the 40 largest subreddits (by conversation count, NSFW excluded) in ConvoKit's `reddit-corpus-small` (997 threads), topic narrowness (low LDA topic diversity) tracked the raw score at r ≈ 0.70. The BERT political and sentiment features tracked it far less; political extremity and topic diversity correlate at only r ≈ 0.18. Topic concentration set the ranking, and the political and sentiment signals shifted it much less.
 
 ---
 
@@ -90,7 +90,7 @@ No dataset labels which subreddits are "really" echo chambers, so the model rank
 
 ```
 ConvoKit reddit-corpus-small
-  → stratified sample      top 40 text-based subreddits by conversation count,
+  → stratified sample      top 40 subreddits by conversation count,
                            NSFW removed first, capped threads/comments, fixed seed
   → preprocess             remove [removed]/[deleted], bot speakers, replies under 3 words
   → LDA (per thread and per subreddit)
@@ -182,7 +182,7 @@ We designed two levels of analysis and built the first:
 
 ## Results snapshot
 
-One run: 40 subreddits, 997 threads. Raw subreddit scores run from 0.591 to 0.728, with a median of 0.661. That is a tight band, so the gaps between communities are small.
+The figures and numbers here come from the archived published run in `pipeline/results/` (40 subreddits, 997 threads), not from whatever you run next; new runs write to `pipeline/output/`. Raw subreddit scores run from 0.591 to 0.728, with a median of 0.661. That is a tight band, so the gaps between communities are small.
 
 | | Subreddits |
 |--|--|

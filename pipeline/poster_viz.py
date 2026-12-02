@@ -173,15 +173,22 @@ def plot_score_weights(graphs_dir: Path | None = None) -> Path:
     return save_fig(fig, "02_score_weights", graphs_dir)
 
 
-def plot_sampling_schematic(graphs_dir: Path | None = None, utt: pd.DataFrame | None = None) -> Path:
-    """Vertical funnel; shows real counts when the run's utterance sample is given."""
-    n_utterances = None
-    n_subreddits = None
-    n_threads = None
-    if utt is not None:
-        n_utterances = len(utt)
-        n_subreddits = utt["subreddit"].nunique()
-        n_threads = utt["convo_id"].nunique()
+def plot_sampling_schematic(graphs_dir: Path | None = None, thread_df: pd.DataFrame | None = None) -> Path:
+    """Vertical funnel. Counts and per-step limits come from the plotted run's thread
+    scores (n_comments is the number of utterances kept per thread); without them,
+    the limits fall back to the defaults in config.py."""
+    if thread_df is not None:
+        threads_per_sub = thread_df.groupby("subreddit")["convo_id"].nunique()
+        n_subreddits = int(threads_per_sub.size)
+        n_threads = int(thread_df["convo_id"].nunique())
+        n_utterances = int(thread_df["n_comments"].sum())
+        max_threads = int(threads_per_sub.max())
+        max_comments = int(thread_df["n_comments"].max())
+    else:
+        n_subreddits = n_threads = n_utterances = None
+        max_threads = config.MAX_THREADS_PER_SUBREDDIT
+        max_comments = config.MAX_COMMENTS_PER_THREAD
+    top_n = n_subreddits or config.MAX_SUBREDDITS
 
     steps = [
         ("Cornell ConvoKit corpus\n(reddit-corpus-small, 2018 archive)", "All conversations in the downloaded corpus", None),
@@ -191,17 +198,17 @@ def plot_sampling_schematic(graphs_dir: Path | None = None, utt: pd.DataFrame | 
             None,
         ),
         (
-            f"Select top {config.MAX_SUBREDDITS} eligible subreddits",
+            f"Select top {top_n} eligible subreddits",
             "Rank remaining subreddits by conversation count and keep the largest",
-            f"{n_subreddits or config.MAX_SUBREDDITS} subreddits in sample",
+            f"{top_n} subreddits in sample",
         ),
         (
-            f"Up to {config.MAX_THREADS_PER_SUBREDDIT} threads per subreddit",
+            f"Up to {max_threads} threads per subreddit",
             f"Shuffle threads with random seed {config.RANDOM_SEED}, then take the first N",
             f"{n_threads or '...'} threads sampled",
         ),
         (
-            f"Up to {config.MAX_COMMENTS_PER_THREAD} utterances per thread",
+            f"Up to {max_comments} utterances per thread",
             "Keep first N utterances that pass text filters",
             f"{n_utterances or '...'} utterances retained",
         ),
@@ -534,7 +541,11 @@ def plot_bert_feature_ranges(sub_df: pd.DataFrame, graphs_dir: Path | None = Non
         data=long, x="Feature", y="Value", hue="Feature", palette="Set2", ax=ax,
         inner="quartile", linewidth=1, legend=False,
     )
-    ax.set_title("How much each input feature varies across the 40 sampled subreddits", fontweight="bold", pad=14)
+    ax.set_title(
+        f"How much each input feature varies across the {len(sub_df)} sampled subreddits",
+        fontweight="bold",
+        pad=14,
+    )
     ax.set_ylim(0, 1.05)
     ax.set_xlabel("")
     plt.setp(ax.get_xticklabels(), rotation=12, ha="right")
@@ -668,9 +679,6 @@ def generate_all(
     thread_df = pd.read_csv(thread_path)
     sub_df = pd.read_csv(sub_path)
 
-    utt_df = _load_matching_cache(
-        config.UTTERANCES_CACHE, thread_df, "figure 03 will show placeholder counts"
-    )
     bert_df = _load_matching_cache(
         Path(bert_path or config.BERT_COMMENTS_CACHE),
         thread_df,
@@ -680,7 +688,7 @@ def generate_all(
     paths = [
         plot_pipeline_flowchart(graphs_dir),
         plot_score_weights(graphs_dir),
-        plot_sampling_schematic(graphs_dir, utt_df),
+        plot_sampling_schematic(graphs_dir, thread_df),
         plot_subreddit_ranking_raw(sub_df, graphs_dir),
         plot_score_distributions(sub_df, thread_df, graphs_dir),
         plot_scatter_diversity_political(sub_df, graphs_dir),
