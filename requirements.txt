@@ -2,7 +2,10 @@
 # Transitive packages (tokenizers, safetensors, huggingface-hub, ...) resolve on install.
 
 # Data
-convokit==4.0.0
+# convokit 4.1+ moves unsloth/tensorflow/bitsandbytes/trl/peft into an optional
+# "llm" extra; 4.0.0 required them, and unsloth's xformers dependency does not
+# build on macOS. The pipeline only uses Corpus and download, unchanged in 4.1.2.
+convokit==4.1.2
 pandas==2.3.3
 numpy==2.4.1
 pyarrow==22.0.0
