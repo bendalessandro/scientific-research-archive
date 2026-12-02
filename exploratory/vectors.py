@@ -1,3 +1,9 @@
+import os
+from pathlib import Path
+
+# Cache Hugging Face models in the repository (.cache/huggingface) rather than ~/.cache.
+os.environ.setdefault("HF_HOME", str(Path(__file__).resolve().parent.parent / ".cache" / "huggingface"))
+
 from sentence_transformers import SentenceTransformer
 import numpy as np
 from numpy.linalg import norm

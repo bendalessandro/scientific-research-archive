@@ -2,17 +2,19 @@
 from collections import defaultdict
 import random
 
+import config  # sets cache locations; must come before convokit
+
 import pandas as pd
 from convokit import Corpus, download
 
-import config
 from preprocess import should_keep_utterance
 from subreddit_filters import is_nsfw_subreddit
 
 
 def load_corpus(corpus_name: str | None = None) -> Corpus:
     name = corpus_name or config.CORPUS_NAME
-    return Corpus(filename=download(name))
+    config.CONVOKIT_DIR.mkdir(parents=True, exist_ok=True)
+    return Corpus(filename=download(name, data_dir=str(config.CONVOKIT_DIR)))
 
 
 def _subreddit_from_convo(convo) -> str:

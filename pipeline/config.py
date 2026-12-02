@@ -1,7 +1,20 @@
 """Pipeline configuration for echo-chamber analysis."""
+import os
 from pathlib import Path
 
 PIPELINE_DIR = Path(__file__).resolve().parent
+REPO_ROOT = PIPELINE_DIR.parent
+
+# Keep third-party downloads and caches inside the repository rather than the
+# home directory. Import this module before matplotlib, transformers or convokit,
+# since those read their cache locations at import time. setdefault means a value
+# already set in the environment wins.
+HF_HOME_DIR = REPO_ROOT / ".cache" / "huggingface"
+MPLCONFIG_DIR = PIPELINE_DIR / ".mplconfig"
+CONVOKIT_DIR = REPO_ROOT / ".convokit"
+os.environ.setdefault("HF_HOME", str(HF_HOME_DIR))
+os.environ.setdefault("MPLCONFIGDIR", str(MPLCONFIG_DIR))
+
 CACHE_DIR = PIPELINE_DIR / "cache"
 RESULTS_DIR = PIPELINE_DIR / "results"
 GRAPHS_DIR = RESULTS_DIR / "graphs"

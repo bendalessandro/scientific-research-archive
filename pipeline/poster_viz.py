@@ -3,14 +3,14 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import config  # sets cache locations; must come before matplotlib
+
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 import seaborn as sns
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Polygon
 from scipy import stats
-
-import config
 
 COLORS = {
     "topic": "#4C78A8",

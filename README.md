@@ -123,10 +123,10 @@ Python 3.13. Set up the environment once, from the repository root:
 ```bash
 python3.13 -m venv venv13
 source venv13/bin/activate
-pip install -r requirements.txt
+pip install --no-cache-dir -r requirements.txt
 ```
 
-`source activate_env.sh` does the same in one step (it creates `venv13` on first run, then activates it).
+`source activate_env.sh` does the same in one step, from bash or zsh and from any directory. It creates `venv13` on first run, then activates it.
 
 Then run the pipeline from `pipeline/`:
 
@@ -140,7 +140,17 @@ python run_pipeline.py --reclassify                     # re-run BERT only, keep
 python poster_viz.py                                    # rebuild results/graphs/*.png
 ```
 
-`--resample` rebuilds the stratified sample. `--reclassify` ignores the cached BERT labels. `--no-progress` hides the tqdm bars. The first run also downloads the ConvoKit corpus and the Hugging Face models.
+`--resample` rebuilds the stratified sample. `--reclassify` ignores the cached BERT labels. `--no-progress` hides the tqdm bars.
+
+The first run needs internet access. It downloads the ConvoKit corpus from Cornell and the two classifiers from Hugging Face (roughly 1 GB of model weights). Downloads and caches stay inside the repository, all git-ignored:
+
+| What | Where |
+|------|-------|
+| ConvoKit corpus | `.convokit/` |
+| Hugging Face models | `.cache/huggingface/` |
+| Matplotlib font cache | `pipeline/.mplconfig/` |
+
+`pipeline/config.py` sets these locations, and `activate_env.sh` exports the same ones for notebooks. If `HF_HOME` or `MPLCONFIGDIR` is already set in your shell, that value wins.
 
 The run writes `pipeline/results/thread_scores.csv` and `subreddit_scores.csv`, plus Parquet feature and label caches under `pipeline/cache/`.
 

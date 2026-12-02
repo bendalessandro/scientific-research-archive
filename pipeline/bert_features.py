@@ -1,11 +1,11 @@
 """BERT sentiment and political-leaning classification."""
 from dataclasses import dataclass
 
+import config  # sets cache locations; must come before transformers
+
 import pandas as pd
 from tqdm import tqdm
 from transformers import pipeline
-
-import config
 
 _sentiment_classifier = None
 _political_classifier = None

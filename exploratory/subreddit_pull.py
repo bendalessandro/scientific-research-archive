@@ -1,6 +1,13 @@
+from pathlib import Path
+
 from convokit import Corpus, download
+
+# Download the corpus into the repository (.convokit/) rather than ~/.convokit.
+CONVOKIT_DIR = Path(__file__).resolve().parent.parent / ".convokit"
+
 def get_documents_list():
-    corpus = Corpus(filename=download("reddit-corpus-small"))
+    CONVOKIT_DIR.mkdir(exist_ok=True)
+    corpus = Corpus(filename=download("reddit-corpus-small", data_dir=str(CONVOKIT_DIR)))
     convo = corpus.random_conversation()
     documents_list = []
     for utt in convo.iter_utterances():
