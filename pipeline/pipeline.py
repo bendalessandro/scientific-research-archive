@@ -133,7 +133,7 @@ def build_subreddit_scores(
 
 def run_full_pipeline(force_sample: bool = False, force_bert: bool = False) -> tuple[pd.DataFrame, pd.DataFrame]:
     config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
-    config.RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+    config.OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
 
     utterances = load_or_build_utterances(force_rebuild=force_sample)
     print(f"Utterances: {len(utterances)} rows, {utterances['subreddit'].nunique()} subreddits")

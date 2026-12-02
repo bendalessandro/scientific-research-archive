@@ -74,7 +74,8 @@ No dataset labels which subreddits are "really" echo chambers, so the model rank
 │   ├── poster_viz.py            Rebuild the 13 poster figures
 │   ├── analysis.ipynb / poster_graphs.ipynb   Analysis and figure notebooks
 │   ├── cache/                   Parquet caches (git-ignored)
-│   └── results/
+│   ├── output/                  New runs: score CSVs and graphs/ (git-ignored)
+│   └── results/                 Archived published run (runs never write here)
 │       ├── thread_scores.csv        997 threads by features and score
 │       ├── subreddit_scores.csv     40 subreddits by features and score
 │       └── graphs/                  13 poster PNGs
@@ -136,10 +137,10 @@ python run_pipeline.py --resample                       # full run: 40 subreddit
 python run_pipeline.py --quick --resample --reclassify  # smoke test (~5 min): 3 subreddits
 python run_pipeline.py --medium --resample --reclassify # balanced (~15-25 min on Apple GPU)
 python run_pipeline.py --reclassify                     # re-run BERT only, keep the sample
-python poster_viz.py                                    # rebuild results/graphs/*.png
+python poster_viz.py                                    # rebuild the figures into output/graphs/
 ```
 
-`--resample` rebuilds the stratified sample. `--reclassify` forces BERT to run again; it also runs automatically whenever the cached labels don't match the current sample. `--no-progress` hides the tqdm bars.
+`--resample` rebuilds the stratified sample. `--reclassify` forces BERT to run again; it also runs automatically whenever the cached labels don't match the current sample. `--no-progress` hides the tqdm bars. `--out DIR` writes the score CSVs somewhere other than `pipeline/output/`, and `poster_viz.py --out DIR` reads that run and writes its figures into `DIR/graphs/`.
 
 The first run needs internet access. It downloads the ConvoKit corpus from Cornell and the two classifiers from Hugging Face (roughly 1 GB of model weights). Downloads and caches stay inside the repository, all git-ignored:
 
@@ -151,7 +152,7 @@ The first run needs internet access. It downloads the ConvoKit corpus from Corne
 
 `pipeline/config.py` sets these locations, and `activate_env.sh` exports the same ones for notebooks. If `HF_HOME` or `MPLCONFIGDIR` is already set in your shell, that value wins.
 
-The run writes `pipeline/results/thread_scores.csv` and `subreddit_scores.csv`, plus Parquet feature and label caches under `pipeline/cache/`.
+The run writes `thread_scores.csv` and `subreddit_scores.csv` to `pipeline/output/`, plus Parquet feature and label caches under `pipeline/cache/`. The archived results of the published run in `pipeline/results/` are never overwritten. `poster_viz.py` and the notebooks read the latest run in `output/` if there is one, otherwise the archived results. Figures 12 and 13 need the BERT label cache from the same run, so on a fresh clone `poster_viz.py` builds the other 11 and skips those two.
 
 ---
 

@@ -33,10 +33,21 @@ def main():
         action="store_true",
         help="Disable progress bars (percent, ETA)",
     )
+    parser.add_argument(
+        "--out",
+        metavar="DIR",
+        help="Write score CSVs here instead of pipeline/output/ (the archived results/ is never written)",
+    )
     args = parser.parse_args()
 
     if args.no_progress:
         config.SHOW_PROGRESS = False
+
+    if args.out:
+        try:
+            config.set_output_dir(args.out)
+        except ValueError as e:
+            parser.error(str(e))
 
     if args.quick and args.medium:
         parser.error("Use only one of --quick or --medium")

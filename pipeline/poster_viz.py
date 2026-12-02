@@ -173,13 +173,12 @@ def plot_score_weights(graphs_dir: Path | None = None) -> Path:
     return save_fig(fig, "02_score_weights", graphs_dir)
 
 
-def plot_sampling_schematic(graphs_dir: Path | None = None) -> Path:
-    """Vertical funnel with real counts when utterances cache exists."""
+def plot_sampling_schematic(graphs_dir: Path | None = None, utt: pd.DataFrame | None = None) -> Path:
+    """Vertical funnel; shows real counts when the run's utterance sample is given."""
     n_utterances = None
     n_subreddits = None
     n_threads = None
-    if config.UTTERANCES_CACHE.exists():
-        utt = pd.read_parquet(config.UTTERANCES_CACHE)
+    if utt is not None:
         n_utterances = len(utt)
         n_subreddits = utt["subreddit"].nunique()
         n_threads = utt["convo_id"].nunique()
@@ -634,24 +633,54 @@ def plot_political_ternary_thread_example(
     )
 
 
+def _load_matching_cache(path: Path, thread_df: pd.DataFrame, what: str) -> pd.DataFrame | None:
+    """Read a comment-level cache only if it covers exactly the threads in thread_df.
+
+    The caches hold whichever run happened last, which may not be the run whose
+    scores are being plotted (for example, when plotting the archived results).
+    """
+    if not path.exists():
+        print(f"Note: {path} not found; {what}.")
+        return None
+    df = pd.read_parquet(path)
+    if set(df["convo_id"].astype(str)) != set(thread_df["convo_id"].astype(str)):
+        print(f"Note: {path} is from a different run than these scores; {what}.")
+        return None
+    return df
+
+
 def generate_all(
     thread_path: Path | None = None,
     sub_path: Path | None = None,
     bert_path: Path | None = None,
     graphs_dir: Path | None = None,
 ) -> list[Path]:
+    """Build the poster figures. Reads the latest run's scores (or the archived results
+    if there is no run yet) and writes to config.GRAPHS_DIR unless graphs_dir is given."""
     setup_style()
     graphs_dir = graphs_dir or config.GRAPHS_DIR
     graphs_dir.mkdir(parents=True, exist_ok=True)
 
-    thread_df = pd.read_csv(thread_path or config.THREAD_SCORES_CSV)
-    sub_df = pd.read_csv(sub_path or config.SUBREDDIT_SCORES_CSV)
-    bert_df = pd.read_parquet(bert_path or config.BERT_COMMENTS_CACHE)
+    default_thread, default_sub = config.scores_csvs()
+    thread_path = Path(thread_path or default_thread)
+    sub_path = Path(sub_path or default_sub)
+    print(f"Reading scores from {thread_path.parent}/")
+    thread_df = pd.read_csv(thread_path)
+    sub_df = pd.read_csv(sub_path)
+
+    utt_df = _load_matching_cache(
+        config.UTTERANCES_CACHE, thread_df, "figure 03 will show placeholder counts"
+    )
+    bert_df = _load_matching_cache(
+        Path(bert_path or config.BERT_COMMENTS_CACHE),
+        thread_df,
+        "skipping figures 12 and 13 (any existing copies in graphs/ are from an earlier run)",
+    )
 
     paths = [
         plot_pipeline_flowchart(graphs_dir),
         plot_score_weights(graphs_dir),
-        plot_sampling_schematic(graphs_dir),
+        plot_sampling_schematic(graphs_dir, utt_df),
         plot_subreddit_ranking_raw(sub_df, graphs_dir),
         plot_score_distributions(sub_df, thread_df, graphs_dir),
         plot_scatter_diversity_political(sub_df, graphs_dir),
@@ -660,13 +689,34 @@ def generate_all(
         plot_thread_distribution(thread_df, graphs_dir),
         plot_case_study_subreddit_comparison(sub_df, graphs_dir),
         plot_bert_feature_ranges(sub_df, graphs_dir),
-        plot_sentiment_ternary_thread_example(bert_df, thread_df, graphs_dir),
-        plot_political_ternary_thread_example(bert_df, thread_df, graphs_dir),
     ]
+    if bert_df is not None:
+        paths += [
+            plot_sentiment_ternary_thread_example(bert_df, thread_df, graphs_dir),
+            plot_political_ternary_thread_example(bert_df, thread_df, graphs_dir),
+        ]
     return paths
 
 
 if __name__ == "__main__":
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Rebuild the poster figures")
+    parser.add_argument(
+        "--out",
+        metavar="DIR",
+        help="Run directory to read scores from and write graphs/ into (default: pipeline/output/)",
+    )
+    args = parser.parse_args()
+    if args.out:
+        try:
+            config.set_output_dir(args.out)
+        except ValueError as e:
+            parser.error(str(e))
+        # An explicit run directory must hold that run's scores; don't fall back to the archive.
+        if not (config.THREAD_SCORES_CSV.exists() and config.SUBREDDIT_SCORES_CSV.exists()):
+            parser.error(f"{config.OUTPUT_DIR} has no thread_scores.csv / subreddit_scores.csv")
+
     saved = generate_all()
     print(f"Wrote {len(saved)} figures to {config.GRAPHS_DIR}/")
     for p in saved:

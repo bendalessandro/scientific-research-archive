@@ -16,8 +16,11 @@ os.environ.setdefault("HF_HOME", str(HF_HOME_DIR))
 os.environ.setdefault("MPLCONFIGDIR", str(MPLCONFIG_DIR))
 
 CACHE_DIR = PIPELINE_DIR / "cache"
-RESULTS_DIR = PIPELINE_DIR / "results"
-GRAPHS_DIR = RESULTS_DIR / "graphs"
+# Archived results of the published run (paper and poster). Nothing writes here.
+ARCHIVE_DIR = PIPELINE_DIR / "results"
+# New runs write score CSVs and figures here (git-ignored). Change with --out.
+OUTPUT_DIR = PIPELINE_DIR / "output"
+GRAPHS_DIR = OUTPUT_DIR / "graphs"
 
 CORPUS_NAME = "reddit-corpus-small"
 
@@ -65,5 +68,27 @@ BERT_COMMENTS_CACHE = CACHE_DIR / "bert_comments.parquet"
 THREAD_FEATURES_CACHE = CACHE_DIR / "thread_features.parquet"
 SUBREDDIT_FEATURES_CACHE = CACHE_DIR / "subreddit_features.parquet"
 
-THREAD_SCORES_CSV = RESULTS_DIR / "thread_scores.csv"
-SUBREDDIT_SCORES_CSV = RESULTS_DIR / "subreddit_scores.csv"
+THREAD_SCORES_CSV = OUTPUT_DIR / "thread_scores.csv"
+SUBREDDIT_SCORES_CSV = OUTPUT_DIR / "subreddit_scores.csv"
+ARCHIVE_THREAD_SCORES_CSV = ARCHIVE_DIR / "thread_scores.csv"
+ARCHIVE_SUBREDDIT_SCORES_CSV = ARCHIVE_DIR / "subreddit_scores.csv"
+
+
+def set_output_dir(path) -> None:
+    """Point run outputs (score CSVs and figures) at another directory."""
+    global OUTPUT_DIR, GRAPHS_DIR, THREAD_SCORES_CSV, SUBREDDIT_SCORES_CSV
+    out = Path(path).expanduser().resolve()
+    if out == ARCHIVE_DIR:
+        raise ValueError(f"{ARCHIVE_DIR} holds the archived results; choose another output directory.")
+    OUTPUT_DIR = out
+    GRAPHS_DIR = OUTPUT_DIR / "graphs"
+    THREAD_SCORES_CSV = OUTPUT_DIR / "thread_scores.csv"
+    SUBREDDIT_SCORES_CSV = OUTPUT_DIR / "subreddit_scores.csv"
+
+
+def scores_csvs() -> tuple[Path, Path]:
+    """(thread, subreddit) score CSVs to read: the latest run in OUTPUT_DIR if it has
+    both files, otherwise the archived results."""
+    if THREAD_SCORES_CSV.exists() and SUBREDDIT_SCORES_CSV.exists():
+        return THREAD_SCORES_CSV, SUBREDDIT_SCORES_CSV
+    return ARCHIVE_THREAD_SCORES_CSV, ARCHIVE_SUBREDDIT_SCORES_CSV
