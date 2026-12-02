@@ -139,7 +139,7 @@ python run_pipeline.py --reclassify                     # re-run BERT only, keep
 python poster_viz.py                                    # rebuild results/graphs/*.png
 ```
 
-`--resample` rebuilds the stratified sample. `--reclassify` ignores the cached BERT labels. `--no-progress` hides the tqdm bars.
+`--resample` rebuilds the stratified sample. `--reclassify` forces BERT to run again; it also runs automatically whenever the cached labels don't match the current sample. `--no-progress` hides the tqdm bars.
 
 The first run needs internet access. It downloads the ConvoKit corpus from Cornell and the two classifiers from Hugging Face (roughly 1 GB of model weights). Downloads and caches stay inside the repository, all git-ignored:
 

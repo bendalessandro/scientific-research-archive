@@ -79,11 +79,31 @@ def run_lda_subreddit_features(utterances_df: pd.DataFrame) -> pd.DataFrame:
     return pd.DataFrame(records)
 
 
+_SAMPLE_KEY_COLS = ["text", "convo_id", "subreddit"]
+
+
+def bert_cache_matches(bert_df: pd.DataFrame, utterances_df: pd.DataFrame) -> bool:
+    """True if the cached BERT rows are the current sample's comments, row for row."""
+    if len(bert_df) != len(utterances_df):
+        return False
+    if not set(_SAMPLE_KEY_COLS) <= set(bert_df.columns):
+        return False
+    cached = bert_df[_SAMPLE_KEY_COLS].astype(str).to_numpy()
+    current = utterances_df[_SAMPLE_KEY_COLS].astype(str).to_numpy()
+    return bool((cached == current).all())
+
+
 def load_or_classify_bert(utterances_df: pd.DataFrame, force_rebuild: bool = False) -> pd.DataFrame:
     config.CACHE_DIR.mkdir(parents=True, exist_ok=True)
     path = config.BERT_COMMENTS_CACHE
     if path.exists() and not force_rebuild:
-        return pd.read_parquet(path)
+        cached = pd.read_parquet(path)
+        if bert_cache_matches(cached, utterances_df):
+            return cached
+        print(
+            f"Cached BERT labels ({len(cached)} rows) do not match the current sample "
+            f"({len(utterances_df)} rows); reclassifying."
+        )
     print(f"Classifying {len(utterances_df)} comments with BERT...")
     bert_df = classify_dataframe(utterances_df)
     bert_df.to_parquet(path, index=False)
